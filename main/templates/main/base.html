@@ -1,0 +1,226 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CargoTrack{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+        :root{
+          --accent:#ff7a18;
+          --accent2:#ffb347;
+          --ok:#2fd47a;
+          --danger:#ff4d6d;
+          --text:#f2f5ff;
+          --muted:#9aa3bd;
+          --card:rgba(20,26,44,.75);
+          --line:rgba(255,255,255,.10);
+          --radius:16px;
+        }
+
+        html{scroll-behavior:smooth}
+        body{
+          font-family:'Manrope',system-ui,-apple-system,sans-serif;
+          color:var(--text);
+          min-height:100vh;
+          line-height:1.55;
+          position:relative;
+          background:#0a0e1a;
+        }
+
+        .bg-overlay{
+          position:fixed;
+          inset:0;
+          z-index:-1;
+          background:
+            linear-gradient(180deg, rgba(10,14,26,.82) 0%, rgba(10,14,26,.94) 60%, #0a0e1a 100%),
+            url('https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=1600&q=80') center/cover fixed no-repeat;
+        }
+
+        .container{
+          width:min(920px, 92%);
+          margin:0 auto;
+          padding:36px 0 80px;
+        }
+
+        /* Навигация */
+        .topbar{
+          display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;
+          margin-bottom:36px;padding:12px 18px;
+          background:var(--card);border:1px solid var(--line);border-radius:999px;
+          backdrop-filter:blur(12px);
+        }
+        .logo{
+          display:inline-flex;align-items:center;gap:10px;
+          font-weight:800;font-size:19px;letter-spacing:.5px;text-decoration:none;color:var(--text);
+        }
+        .logo span{color:var(--accent)}
+        .nav-links{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+        .nav-pill{
+          padding:7px 14px;border-radius:999px;font-size:13px;font-weight:700;
+          text-decoration:none;color:var(--text);border:1px solid var(--line);
+          background:rgba(255,255,255,.04);transition:.2s;
+        }
+        .nav-pill:hover{border-color:var(--accent);background:rgba(255,122,24,.12)}
+        .nav-pill--code{
+          background:rgba(47,212,122,.12);border-color:rgba(47,212,122,.35);color:var(--ok);
+          font-family:monospace;font-size:14px;
+        }
+
+        .page-head{text-align:center;margin-bottom:34px}
+        .page-head h1{
+          font-size:clamp(28px, 5vw, 44px);font-weight:800;letter-spacing:-1px;
+          background:linear-gradient(90deg,#fff,#cfd6ff);
+          -webkit-background-clip:text;background-clip:text;color:transparent;
+        }
+        .subtitle{color:var(--muted);font-size:15px;margin-top:8px}
+
+        /* Вкладки */
+        .tabs{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:34px}
+        .tab-btn{
+          display:inline-flex;align-items:center;gap:8px;
+          padding:12px 22px;border:1px solid var(--line);border-radius:12px;
+          text-decoration:none;color:var(--text);font-weight:700;font-size:15px;
+          background:rgba(255,255,255,.04);backdrop-filter:blur(8px);transition:.22s ease;
+        }
+        .tab-btn:hover{transform:translateY(-2px);border-color:var(--accent);background:rgba(255,122,24,.12)}
+        .tab-btn.active{
+          background:linear-gradient(90deg,var(--accent),var(--accent2));
+          border-color:transparent;color:#1a1204;
+          box-shadow:0 10px 26px rgba(255,122,24,.35);
+        }
+
+        /* Карточки посылок */
+        .parcel-list{display:grid;gap:16px}
+        .parcel-card{
+          background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+          padding:22px 24px;backdrop-filter:blur(14px);
+          box-shadow:0 20px 50px rgba(0,0,0,.35);transition:.25s ease;
+          animation:rise .4s ease both;
+        }
+        .parcel-card:hover{
+          transform:translateY(-4px);border-color:rgba(255,122,24,.4);
+          box-shadow:0 26px 60px rgba(0,0,0,.5);
+        }
+        @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+        .parcel-card__top{
+          display:flex;align-items:center;justify-content:space-between;
+          padding-bottom:16px;margin-bottom:16px;border-bottom:1px dashed var(--line);
+        }
+        .track__label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:600}
+        .track__code{font-size:22px;font-weight:800;font-family:'Manrope',monospace;color:var(--accent2);letter-spacing:.5px;word-break:break-all}
+        .parcel-ico{
+          width:52px;height:52px;flex:none;display:flex;align-items:center;justify-content:center;
+          font-size:26px;border-radius:14px;
+          background:linear-gradient(135deg,rgba(255,122,24,.2),rgba(255,179,71,.1));
+          border:1px solid rgba(255,122,24,.3);
+        }
+        .parcel-card__stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+        .stat{
+          display:flex;align-items:center;gap:10px;
+          background:rgba(255,255,255,.03);border:1px solid var(--line);
+          border-radius:12px;padding:12px 14px;
+        }
+        .stat__ico{font-size:22px;line-height:1}
+        .stat__val{display:block;font-weight:800;font-size:16px}
+        .stat__key{display:block;font-size:12px;color:var(--muted)}
+        .parcel-card__foot{margin-top:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+        .date{color:var(--muted);font-size:14px}
+
+        .empty{
+          text-align:center;padding:60px 20px;background:var(--card);
+          border:1px dashed var(--line);border-radius:var(--radius);backdrop-filter:blur(10px);
+        }
+        .empty__ico{font-size:52px;margin-bottom:12px;opacity:.7}
+        .empty p{color:var(--muted);font-size:17px}
+
+        /* Формы входа, регистрации и профиля */
+        .auth-box{
+          width:min(460px, 100%);margin:0 auto;background:var(--card);
+          border:1px solid var(--line);border-radius:var(--radius);padding:32px 28px;
+          backdrop-filter:blur(16px);box-shadow:0 24px 60px rgba(0,0,0,.45);
+          animation:rise .4s ease both;
+        }
+        .form-group{margin-bottom:18px}
+        .form-label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:7px;letter-spacing:.3px}
+        .form-input{
+          width:100%;padding:13px 15px;border-radius:12px;
+          border:1px solid var(--line);background:rgba(10,14,26,.65);
+          color:var(--text);font-family:inherit;font-size:15px;outline:none;transition:.2s;
+        }
+        .form-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,122,24,.18)}
+        .form-input.invalid{border-color:var(--danger);box-shadow:0 0 0 3px rgba(255,77,109,.18)}
+        .field-hint{display:block;font-size:12px;color:var(--muted);margin-top:5px}
+        .field-error{display:none;font-size:12px;color:var(--danger);margin-top:5px;font-weight:600}
+        .field-error.show{display:block}
+
+        .btn-primary{
+          width:100%;padding:14px 20px;border:none;border-radius:12px;cursor:pointer;
+          background:linear-gradient(90deg,var(--accent),var(--accent2));
+          color:#1a1204;font-family:inherit;font-weight:800;font-size:16px;
+          box-shadow:0 10px 26px rgba(255,122,24,.32);transition:.2s;margin-top:6px;
+        }
+        .btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(255,122,24,.45)}
+
+        .alert-error{
+          background:rgba(255,77,109,.14);border:1px solid rgba(255,77,109,.4);
+          color:#ff8fa3;padding:12px 14px;border-radius:12px;font-size:14px;
+          font-weight:600;margin-bottom:18px;
+        }
+        .alert-ok{
+          background:rgba(47,212,122,.14);border:1px solid rgba(47,212,122,.4);
+          color:var(--ok);padding:12px 14px;border-radius:12px;font-size:14px;
+          font-weight:600;margin-bottom:18px;
+        }
+        .auth-footer{text-align:center;margin-top:20px;font-size:14px;color:var(--muted)}
+        .auth-footer a{color:var(--accent2);font-weight:700;text-decoration:none}
+        .auth-footer a:hover{text-decoration:underline}
+
+        @media (max-width:600px){
+          .parcel-card__stats{grid-template-columns:1fr}
+          .tab-btn{padding:11px 16px;font-size:14px}
+          .track__code{font-size:19px}
+          .topbar{border-radius:16px}
+        }
+    </style>
+</head>
+<body>
+<div class="bg-overlay"></div>
+
+<main class="container">
+    <nav class="topbar">
+        <a href="{% url 'parcel_list' %}" class="logo">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="28" height="28">
+                <path d="M1 10.5h4M2 14.5h2" stroke="#F59E0B" stroke-width="1.5" stroke-linecap="round"/>
+                <rect x="5" y="8.5" width="10" height="9" rx="1.5" fill="#3B82F6"/>
+                <path d="M15 11.5h4l2.5 3v3H15v-6z" fill="#1E40AF"/>
+                <path d="M16 13h2.5l1.2 1.5H16V13z" fill="#93C5FD"/>
+                <rect x="20.5" y="16" width="1.5" height="1.5" rx="0.5" fill="#9CA3AF"/>
+                <circle cx="8.5" cy="19" r="2" fill="#374151"/>
+                <circle cx="8.5" cy="19" r="0.8" fill="#F3F4F6"/>
+                <circle cx="17.5" cy="19" r="2" fill="#374151"/>
+                <circle cx="17.5" cy="19" r="0.8" fill="#F3F4F6"/>
+            </svg>
+            <div><span>Cargo</span>Track</div>
+        </a>
+
+        {% if user.is_authenticated %}
+        <div class="nav-links">
+            {% if user.client %}
+                <span class="nav-pill nav-pill--code">Код: {{ user.client.client_code }}</span>
+            {% endif %}
+            <a href="{% url 'parcel_list' %}" class="nav-pill">Посылки</a>
+            <a href="{% url 'login' %}" class="nav-pill">Выйти</a>
+        </div>
+        {% endif %}
+    </nav>
+
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>

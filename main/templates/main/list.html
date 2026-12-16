@@ -1,0 +1,77 @@
+{% extends "main/base.html" %}
+{% block title %}Мои посылки — CargoTrack{% endblock %}
+
+{% block content %}
+<header class="page-head">
+    <h1>Мои посылки</h1>
+    <p class="subtitle">
+        {% if user.client %}
+            Ваш персональный код для Китая: <strong style="color:var(--ok)">{{ user.client.client_code }}</strong>
+        {% else %}
+            Отслеживайте статус ваших грузов в реальном времени
+        {% endif %}
+    </p>
+</header>
+
+<div class="tabs">
+    <a href="{% url 'parcel_list' %}?status=В пути" class="tab-btn{% if request.GET.status == 'В пути' or not request.GET.status %} active{% endif %}">
+         🚚 В пути
+    </a>
+    <a href="{% url 'parcel_list' %}?status=На складе" class="tab-btn{% if request.GET.status == 'На складе' %} active{% endif %}">
+         🏢 На складе
+    </a>
+    <a href="{% url 'parcel_list' %}?status=Выдано" class="tab-btn{% if request.GET.status == 'Выдано' %} active{% endif %}">
+         ✅ Выдано
+    </a>
+</div>
+
+<div class="parcel-list">
+    {% for parcel in parcels %}
+    <div class="parcel-card">
+        <div class="parcel-card__top">
+            <div class="track">
+                <span class="track__label">Трек-код</span>
+                <h3 class="track__code">{{ parcel.track_code }}</h3>
+            </div>
+            <div class="parcel-ico">📦</div>
+        </div>
+
+        <div class="parcel-card__stats">
+            <div class="stat">
+                <span class="stat__ico">🔢</span>
+                <div>
+                    <span class="stat__val">{{ parcel.cnt }} шт.</span>
+                    <span class="stat__key">Количество</span>
+                </div>
+            </div>
+            <div class="stat">
+                <span class="stat__ico">⚖️</span>
+                <div>
+                    <span class="stat__val">{{ parcel.ves|default:"0" }} кг</span>
+                    <span class="stat__key">Вес</span>
+                </div>
+            </div>
+            <div class="stat">
+                <span class="stat__ico">💵</span>
+                <div>
+                    <span class="stat__val">{{ parcel.price|default:"0" }} $</span>
+                    <span class="stat__key">Цена</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="parcel-card__foot">
+            <span class="date">Поступление: {{ parcel.arrival_date|date:"d.m.Y H:i" }}</span>
+            {% if parcel.issue_date %}
+                <span class="date">Выдано: {{ parcel.issue_date|date:"d.m.Y H:i" }}</span>
+            {% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty">
+        <div class="empty__ico">📥</div>
+        <p>Посылок с таким статусом пока нет.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

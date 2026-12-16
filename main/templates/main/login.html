@@ -1,0 +1,56 @@
+{% extends "main/base.html" %}
+{% block title %}Вход — CargoTrack{% endblock %}
+
+{% block content %}
+<header class="page-head">
+    <h1>Вход в кабинет</h1>
+    <p class="subtitle">Введите номер телефона и пароль для просмотра посылок</p>
+</header>
+
+<div class="auth-box">
+    {% if error %}
+        <div class="alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" id="loginForm" novalidate>
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label class="form-label" for="username">Номер телефона или логин</label>
+            <input class="form-input" type="text" id="username" name="username" placeholder="+996700123456" required>
+            <span class="field-error" id="err_username">Введите номер телефона или логин</span>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="password">Пароль</label>
+            <input class="form-input" type="password" id="password" name="password" placeholder="Ваш пароль" required>
+            <span class="field-error" id="err_password">Введите пароль</span>
+        </div>
+
+        <button type="submit" class="btn-primary">Войти</button>
+    </form>
+
+    <div class="auth-footer">
+        Впервые у нас? <a href="{% url 'registr_acc' %}">Зарегистрироваться</a>
+    </div>
+</div>
+
+<script>
+document.getElementById('loginForm').addEventListener('submit', function(e) {
+    let valid = true;
+    ['username', 'password'].forEach(id => {
+        const input = document.getElementById(id);
+        const err = document.getElementById('err_' + id);
+        if (!input.value.trim()) {
+            input.classList.add('invalid');
+            err.classList.add('show');
+            valid = false;
+        } else {
+            input.classList.remove('invalid');
+            err.classList.remove('show');
+        }
+    });
+    if (!valid) e.preventDefault();
+});
+</script>
+{% endblock %}
